@@ -272,8 +272,80 @@ body:before,#mlpCover:before{content:"";position:fixed;inset:0;z-index:-1;pointe
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mom Life Planner">
 <link rel="apple-touch-icon" href="/icon-192.png">
+
+<style id="planner-access-gate-style">
+#plannerAccessGate{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:22px;background:var(--bg,#fbf6ee);color:var(--ink,#5b4339);font-family:Nunito,system-ui,sans-serif}
+#plannerAccessGate[hidden]{display:none!important}
+#plannerAccessGate .pag-card{width:min(100%,410px);padding:30px 24px;background:var(--card,#fffdf9);border:1px solid var(--line,#eadfce);border-radius:26px;box-shadow:0 18px 60px rgba(80,60,50,.14);text-align:center}
+#plannerAccessGate .pag-mark{font-size:34px;line-height:1.2;margin-bottom:10px}
+#plannerAccessGate h2{font:700 30px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ad,var(--pink2,#c07f7f));margin:0 0 8px}
+#plannerAccessGate p{font-size:14px;color:var(--mut,#a08c7e);margin:0 0 20px}
+#plannerAccessGate label{display:block;text-align:left;font-size:13px;font-weight:700;margin:0 0 5px}
+#plannerAccessGate input{display:block;width:100%;padding:13px 14px;border:1px solid var(--line,#eadfce);border-radius:13px;background:var(--bg,#fbf6ee);color:var(--ink,#5b4339);font:16px Nunito,system-ui,sans-serif;margin:0 0 12px}
+#plannerAccessGate button{width:100%;min-height:48px;border:0;border-radius:99px;background:var(--ad,var(--pink2,#c07f7f));color:white;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer}
+#plannerAccessGate button:disabled{opacity:.65;cursor:wait}
+#plannerAccessGate .pag-status{min-height:20px;margin:12px 0 0;font-size:12px;color:var(--mut,#a08c7e)}
+</style>
+
 </head>
 <body>
+
+<div id="plannerAccessGate" role="dialog" aria-modal="true" aria-labelledby="pagTitle">
+ <div class="pag-card">
+  <div class="pag-mark" aria-hidden="true">🌷</div>
+  <h2 id="pagTitle">Welcome, Mama</h2>
+  <p>Enter your Mom Life Planner access password to continue.</p>
+  <form id="plannerAccessForm">
+   <label for="plannerAccessPassword">Access password</label>
+   <input id="plannerAccessPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+   <button id="plannerAccessSubmit" type="submit">Unlock Mom Life Planner</button>
+  </form>
+  <div id="plannerAccessStatus" class="pag-status" role="status" aria-live="polite"></div>
+ </div>
+</div>
+<script id="planner-access-gate-script">
+(()=>{
+ const KEY="mom_life_access_v1";
+ const ENDPOINT="https://rrbfbdulhwjbzjvbsjke.supabase.co/functions/v1/verify-planner-access";
+ const ANON="sb_publishable_t7mh6UQKi5sEHXbolO6p6g_oJOxbmdk";
+ const gate=document.getElementById('plannerAccessGate');
+ const form=document.getElementById('plannerAccessForm');
+ const input=document.getElementById('plannerAccessPassword');
+ const button=document.getElementById('plannerAccessSubmit');
+ const status=document.getElementById('plannerAccessStatus');
+ if(!gate||!form)return;
+ try{if(localStorage.getItem(KEY)==='unlocked'){gate.hidden=true;return}}catch(_e){}
+ document.documentElement.style.overflow='hidden';
+ form.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const password=input.value;
+  if(!password){status.textContent='Please enter your access password.';return}
+  button.disabled=true;button.textContent='Checking…';status.textContent='';
+  try{
+   const response=await fetch(ENDPOINT,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},
+    body:JSON.stringify({password})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(response.ok&&result.valid===true){
+    try{localStorage.setItem(KEY,'unlocked')}catch(_e){}
+    gate.hidden=true;document.documentElement.style.overflow='';
+   }else{
+    status.textContent=result.message||'That password is not correct. Please try again.';
+    input.value='';input.focus();
+   }
+  }catch(_err){
+   status.textContent='Could not verify the password. Please check your connection and try again.';
+  }finally{
+   button.disabled=false;button.textContent="Unlock Mom Life Planner";
+  }
+ });
+ input.focus({preventScroll:true});
+})();
+</script>
+
+
 <div id="app"><nav id="nav"></nav><main id="main"></main></div>
 <footer class="mlp-foot">© 2026 Mama Hayyan · All rights reserved.<br>For personal use only. Do not copy, share or resell without permission.</footer>
 <datalist id="cats"><option>Groceries</option><option>Kids</option><option>Home</option><option>Transport</option><option>Health</option><option>Fun</option><option>Daycare / Nursery</option><option>Babysitter</option><option>School / Kindergarten</option><option>Milk & Diapers</option><option>Child Essentials</option><option>Lunchbox / School Meals</option><option>Other</option></datalist>
@@ -319,7 +391,7 @@ const SEC=[
 SEC.splice(SEC.findIndex(x=>x[0]==='journal')+1,0,['scrapbook','Scrapbook','bear','', 'Keep your favourite little memories in one place',[F('scrapbook')]]);
 SEC.push(['motherhood','Motherhood Corner','flower','','Mini books of everyday motherhood know-how',[F('motherhoodCorner')]]);
 // Work & Life checklists intentionally use unscoped keys: mama-created tasks and Done states persist across dates.
-const K=w=>w.id+((w.s||w.y==='L')?'@'+sc(w.s||'d'):'');
+const K=w=>{if(w.id==='wclean'){if(!S.wclean){const old=Object.keys(S).filter(x=>x.startsWith('wclean@')&&S[x]&&typeof S[x]==='object').sort();if(old.length){S.wclean=S[old[old.length-1]];save();}}return 'wclean'}return w.id+((w.s||w.y==='L')?'@'+sc(w.s||'d'):'')};
 const lab=n=>n=='d'?cur.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):n=='w'?'Week of '+mon(cur).toLocaleDateString(undefined,{day:'numeric',month:'short'}):cur.toLocaleDateString(undefined,{month:'long',year:'numeric'});
 const hr=i=>(i%12||12)+(i<12?' AM':' PM');
 

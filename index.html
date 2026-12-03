@@ -265,6 +265,20 @@ body:before,#mlpCover:before{content:"";position:fixed;inset:0;z-index:-1;pointe
 .scrapbook-note::placeholder{color:#8a6a58;opacity:1;-webkit-text-fill-color:#8a6a58}
 
 .mc-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}.mc-shelf-head .mlp-help{margin:0}.mc-lang-toggle{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #e7d8cf;border-radius:999px;background:#fffaf5;flex-shrink:0}.mc-lang-toggle button{border:0;background:transparent;color:#806f68;border-radius:999px;padding:6px 12px;font:700 12px Nunito,sans-serif;cursor:pointer}.mc-lang-toggle button.active{background:#d98fa5;color:#fff;box-shadow:0 1px 3px #0001}.jb-top .mc-lang-toggle{margin-left:auto}.mc-pg>p{white-space:normal}
+
+/* Install guidance and Settings */
+#mlpInstallWelcome,#mlpInstallGuide{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(38,27,24,.48);}
+#mlpInstallWelcome.show,#mlpInstallGuide.show{display:flex}
+.mlp-install-card{width:min(100%,470px);max-height:min(88vh,820px);overflow:auto;padding:26px 23px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 60px rgba(0,0,0,.2);text-align:center}
+.mlp-install-card h2{font:700 30px/1.12 'Cormorant Garamond',Georgia,serif;color:var(--pink2);margin:0 0 9px}
+.mlp-install-card p{color:var(--mut);margin:0 0 16px}
+.mlp-install-card .btn{width:100%;padding:12px;margin-top:8px}
+.mlp-install-card .secondary{background:var(--sl);color:var(--ink)}
+.mlp-install-card details{text-align:left;border:1px solid var(--line);border-radius:15px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.mlp-install-card summary{cursor:pointer;font-weight:800;color:var(--pink2)}
+.mlp-install-card ol{padding-left:22px;margin:10px 0 4px}.mlp-install-card li{padding:3px 0}
+.mlp-install-close{float:right;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;margin:-12px -8px 4px 8px}
+
 </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#fbf6ee">
@@ -345,6 +359,18 @@ body:before,#mlpCover:before{content:"";position:fixed;inset:0;z-index:-1;pointe
 })();
 </script>
 
+
+
+<div id="mlpInstallWelcome" role="dialog" aria-modal="true" aria-labelledby="mlpInstallTitle">
+ <div class="mlp-install-card"><div style="font-size:34px;margin-bottom:6px">📲</div><h2 id="mlpInstallTitle">Install The Mom Life Planner</h2><p>Keep your planner one tap away. Add it to your phone’s Home Screen for an app-like experience.</p><button type="button" class="btn" id="mlpInstallAction">Install App</button><button type="button" class="btn secondary" id="mlpInstallLater">Maybe later</button></div>
+</div>
+<div id="mlpInstallGuide" role="dialog" aria-modal="true" aria-labelledby="mlpGuideTitle">
+ <div class="mlp-install-card"><button type="button" class="mlp-install-close" id="mlpGuideClose" aria-label="Close">×</button><div style="font-size:30px;margin-bottom:5px">📲</div><h2 id="mlpGuideTitle">How to Add to Home Screen</h2><p>Save The Mom Life Planner to your phone’s Home Screen for quick access, just like an app.</p>
+  <details open><summary>iPhone / iPad</summary><ol><li>Open this planner in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>View More</b>.</li><li>Scroll down and choose <b>Add to Home Screen</b>.</li><li>Turn on <b>Open as Web App</b>, then tap <b>Add</b>.</li></ol><p>If you cannot see this option, make sure you are viewing the site in Safari.</p></details>
+  <details><summary>Android</summary><ol><li>Open this planner in <b>Chrome</b>.</li><li>Tap the <b>three-dot menu</b> ⋮.</li><li>Choose <b>Install app</b> or <b>Create shortcut</b>.</li><li>Tap <b>Install</b> (or <b>Add</b> if you chose Create shortcut) to finish.</li></ol><p>The wording may differ slightly depending on your phone and browser.</p></details>
+  <button type="button" class="btn" id="mlpGuideDone">Done</button>
+ </div>
+</div>
 
 <div id="app"><nav id="nav"></nav><main id="main"></main></div>
 <footer class="mlp-foot">© 2026 Mama Hayyan · All rights reserved.<br>For personal use only. Do not copy, share or resell without permission.</footer>
@@ -676,6 +702,7 @@ addEventListener('hashchange',route);route();
     <div class="mlp-player"><button class="btn" id="mlpMusicToggle" aria-label="Play background music">♫ Play</button><label class="mut" for="mlpVolume">Volume</label><input id="mlpVolume" class="mlp-volume" type="range" min="0" max="100" value="22" aria-label="Music volume"></div>
   </div>
   <button class="mlp-float" id="mlpMusicOpen" aria-expanded="false">♫ Music</button>
+  <button class="mlp-float" type="button" data-mlp-settings>⚙ Settings</button>
   <button class="mlp-float" id="mlpCoverBtn"><span class="ic"><svg viewBox="0 0 48 48" class="i" fill="none" stroke="#b0847b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="#f4c7ce"><circle cx="24" cy="15" r="6.5"/><circle cx="32.6" cy="21.2" r="6.5"/><circle cx="29.3" cy="31.3" r="6.5"/><circle cx="18.7" cy="31.3" r="6.5"/><circle cx="15.4" cy="21.2" r="6.5"/></g><circle cx="24" cy="25" r="4.5" fill="#f7dc91"/></svg></span> Cover</button>
 </div>
 <div id="mlpCover" role="dialog" aria-label="Welcome">
@@ -687,6 +714,7 @@ addEventListener('hashchange',route);route();
   <p>Organize your home, family &amp; me time</p>
   <button class="btn mlp-open" id="mlpOpen">Open ♡</button>
   <button class="mlp-float mlp-account" id="mlpAccountButton">♡ Account · Local mode</button>
+  <button class="mlp-float mlp-account" type="button" data-mlp-settings>⚙ Settings</button>
  </div>
  <div class="mlp-cover-rights" style="position:absolute;left:0;right:0;bottom:14px;padding:0 20px">© 2026 Mama Hayyan · All rights reserved.<br>For personal use only. Do not copy, share or resell without permission.</div>
 </div>
@@ -1124,7 +1152,7 @@ document.getElementById('mlpAccountButton').addEventListener('click',async()=>{
 document.getElementById('mlpClose').onclick=()=>document.getElementById('mlpLogin').classList.remove('open');
 document.getElementById('mlpSignIn').onclick=async()=>{if(!mlpSupabase)return mlpStatus('Account sign-in is temporarily unavailable. Please try again later.');const email=document.getElementById('mlpEmail').value,password=document.getElementById('mlpPassword').value;const {error}=await mlpSupabase.auth.signInWithPassword({email,password});mlpStatus(error?error.message:'Signing in…')};
 document.getElementById('mlpSignUp').onclick=async()=>{if(!mlpSupabase)return mlpStatus('Account sign-in is temporarily unavailable. Please try again later.');const email=document.getElementById('mlpEmail').value,password=document.getElementById('mlpPassword').value;if(password.length<6)return mlpStatus('Password must be at least 6 characters.');const {error}=await mlpSupabase.auth.signUp({email,password});mlpStatus(error?error.message:'Check your email to confirm your account.')};
-document.getElementById('mlpGoogle').onclick=async()=>{if(!mlpSupabase)return mlpStatus('Account sign-in is temporarily unavailable. Please try again later.');const {error}=await mlpSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)mlpStatus(error.message)};
+document.getElementById('mlpGoogle').onclick=async()=>{if(!mlpSupabase)return mlpStatus('Account sign-in is temporarily unavailable. Please try again later.');const {error}=await mlpSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)mlpStatus(error.message)};
 mlpInitAuth();
 </script>
 
@@ -1147,4 +1175,27 @@ document.addEventListener('click',ev=>{
  }
 });
 </script>
+
+<script>
+(()=>{
+ const welcome=document.getElementById('mlpInstallWelcome'),guide=document.getElementById('mlpInstallGuide');
+ const showGuide=()=>{welcome.classList.remove('show');guide.classList.add('show')};
+ const closeGuide=()=>guide.classList.remove('show');
+ let installPrompt=null;
+ window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;welcome.classList.remove('show');});
+ document.getElementById('mlpInstallAction').addEventListener('click',async()=>{
+   if(installPrompt){const prompt=installPrompt;installPrompt=null;welcome.classList.remove('show');await prompt.prompt();try{await prompt.userChoice}catch(_){}}
+   else showGuide();
+ });
+ document.getElementById('mlpInstallLater').addEventListener('click',()=>welcome.classList.remove('show'));
+ document.getElementById('mlpGuideClose').addEventListener('click',closeGuide);
+ document.getElementById('mlpGuideDone').addEventListener('click',closeGuide);
+ guide.addEventListener('click',ev=>{if(ev.target===guide)closeGuide()});
+ document.querySelectorAll('[data-mlp-settings]').forEach(b=>b.addEventListener('click',showGuide));
+ // Show the welcome install invitation once per browser tab/session.
+ try{if(!sessionStorage.getItem('mlpInstallPromptSeen')){welcome.classList.add('show');sessionStorage.setItem('mlpInstallPromptSeen','1')}}catch(_){welcome.classList.add('show')}
+})();
+</script>
+
 </body></html>
